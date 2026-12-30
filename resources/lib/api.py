@@ -152,11 +152,11 @@ class ShoutcastApi():
             data = xmltodict.parse(response)
         return data
 
-    def __urlopen(self, url):
+    def __urlopen(self, url, timeout=10):
         req = Request(url)
         # req.add_header('User Agent', self.USER_AGENT)
         try:
-            response = urlopen(req).read()
+            response = urlopen(req, timeout=timeout).read()
         except HTTPError as error:
             raise NetworkError('HTTPError: %s' % error)
         except URLError as error:

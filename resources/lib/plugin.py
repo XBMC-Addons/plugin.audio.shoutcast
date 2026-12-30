@@ -17,6 +17,8 @@
 #    along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
+from urllib.request import urlopen, Request
+
 from xbmcswift2 import Plugin
 from resources.lib.api import ShoutcastApi, NetworkError
 
@@ -105,6 +107,16 @@ def show_stations(genre_id):
 def resolve_play_url(station_id):
     stream_url = api.resolve(station_id)
     if stream_url:
+        # Fail fast on dead streams instead of freezing Kodi for minutes.
+        # A Range request asks for just one byte; if the server doesn't even
+        # send headers within 8 seconds, the stream is unreachable.
+        try:
+            req = Request(stream_url)
+            req.add_header('Range', 'bytes=0-0')
+            urlopen(req, timeout=8).read(1)
+        except Exception:
+            plugin.notify(msg=_('network_error'))
+            return
         plugin.set_resolved_url(stream_url)
 
 
